@@ -19,8 +19,10 @@ dist/
 .vscode/
 *.swp
 
+
 # Datasets (Strict conform barem laborator CV3)
-data/
+data/processed
+data/raw
 *.tif
 *.tiff
 *.mat

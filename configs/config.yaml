@@ -4,15 +4,19 @@ project:
   device: "cuda"
 
 data:
-# A se modifica calea ce pointeaza catre setul de date DACIA5 descarcat, problema1 local. 
-# in cazul de fata este hardcodata pe calea locala.
-  root_dir: "/mnt/d/Master/AN2/SEM1/IC3/DATA/Dataset_DACIA5/32x32_patches/32x32_SAR+MSI_patches/problem1"
+  root_dir: "/mnt/d/Master/AN2/SEM1/IC3/data/Dataset_DACIA5/32x32_patches/32x32_SAR+MSI_patches/problem1"
+  file_format: "tif"
   train_split: 0.85
   val_split: 0.15
   num_classes: 12
   spatial_size: [32, 32]
   in_channels_s2: 12
   in_channels_s1: 2
+  radiometric_jitter:
+    enabled: true
+    scale_range: 0.05
+    offset_std: 0.05
+    noise_std: 0.02
 
 model:
   architecture: "DualStreamResNet"
@@ -20,18 +24,29 @@ model:
   s1_channels: [32, 64, 128]
   fusion_dim: 256
   dropout: 0.3
+  se_reduction: 16
+  modality_dropout: 0.15
 
 training:
-  epochs: 50
+  epochs: 100
   batch_size: 128
   num_workers: 4
   optimizer:
     lr: 0.001
-    weight_decay: 0.0001
+    weight_decay: 0.001
   scheduler:
     name: "CosineAnnealingLR"
-    t_max: 50
+    t_max: 100
     min_lr: 0.00001
+  loss:
+    name: "LDAM"
+    max_m: 0.5
+    label_smoothing: 0.05
+  ema:
+    enabled: true
+    decay: 0.992
+  tta:
+    enabled: true
 
 generative_augmentation:
   enabled: false

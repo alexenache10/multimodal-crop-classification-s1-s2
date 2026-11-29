@@ -1,0 +1,12 @@
+{
+  "architecture": "DualStreamResNet",
+  "epochs": 100,
+  "best_val_epoch": 85,
+  "best_val_macro_f1": 0.9981259634121513,
+  "test_loss": 1.5649582349193645,
+  "test_metrics": {
+    "overall_accuracy": 0.613880742913001,
+    "macro_f1": 0.552905416131684,
+    "weighted_f1": 0.6576278195621375
+  }
+}

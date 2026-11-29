@@ -7,6 +7,7 @@ from src.data.dataset import (
 )
 from src.data.transforms import (
     MultimodalSpatialAugmentation,
+    MultimodalRadiometricJitter,
     MultimodalNormalize,
     ComposeMultimodalTransforms,
     compute_channel_statistics,
@@ -20,6 +21,7 @@ __all__ = [
     "IDX_TO_CODE",
     "parse_multimodal_pairs",
     "MultimodalSpatialAugmentation",
+    "MultimodalRadiometricJitter",
     "MultimodalNormalize",
     "ComposeMultimodalTransforms",
     "compute_channel_statistics",
