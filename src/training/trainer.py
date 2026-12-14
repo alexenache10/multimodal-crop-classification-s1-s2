@@ -71,8 +71,8 @@ def train_epoch(
     all_predictions = []
 
     for batch_x, batch_y in loader:
-        batch_x = batch_x.to(device)
-        batch_y = batch_y.to(device)
+        batch_x = batch_x.to(device, non_blocking=True)
+        batch_y = batch_y.to(device, non_blocking=True)
 
         optimizer.zero_grad()
         logits = model(batch_x)
@@ -121,8 +121,8 @@ def evaluate(
 
     with torch.no_grad():
         for batch_x, batch_y in loader:
-            batch_x = batch_x.to(device)
-            batch_y = batch_y.to(device)
+            batch_x = batch_x.to(device, non_blocking=True)
+            batch_y = batch_y.to(device, non_blocking=True)
 
             if use_tta:
                 probs = predict_tta(model, batch_x)
@@ -151,6 +151,8 @@ def run_training_pipeline(
     class_names: List[str],
     train_class_counts: Optional[List[int]] = None,
     resume_checkpoint_path: Optional[str] = None,
+    artifact_prefix: str = "",
+    checkpoint_suffix: str = "",
 ) -> Dict[str, Any]:
     """Orchestrates training, validation checkpointing, final 2024 testing, and reporting."""
     train_cfg = config.get("training", {})
@@ -192,6 +194,7 @@ def run_training_pipeline(
 
     start_epoch = 1
     best_val_f1 = -1.0
+    best_val_loss = float("inf")
     best_epoch = 1
     history: Dict[str, list] = {
         "train_loss": [],
@@ -214,8 +217,8 @@ def run_training_pipeline(
         best_val_f1 = ckpt["metrics"].get("macro_f1", -1.0)
         best_epoch = ckpt["epoch"]
 
-    best_checkpoint_path = Path("checkpoints/best_model.pth")
-    last_checkpoint_path = Path("checkpoints/last_model.pth")
+    best_checkpoint_path = Path(f"checkpoints/best_model{checkpoint_suffix}.pth")
+    last_checkpoint_path = Path(f"checkpoints/last_model{checkpoint_suffix}.pth")
 
     for epoch in range(start_epoch, epochs + 1):
         tr_loss, tr_metrics = train_epoch(
@@ -248,6 +251,7 @@ def run_training_pipeline(
 
         if val_metrics["macro_f1"] > best_val_f1:
             best_val_f1 = val_metrics["macro_f1"]
+            best_val_loss = val_loss
             best_epoch = epoch
             save_checkpoint(
                 best_checkpoint_path,
@@ -281,30 +285,51 @@ def run_training_pipeline(
         model, test_loader, criterion, device, use_tta=use_tta
     )
 
+    curves_path = Path(f"docs/{artifact_prefix}training_curves.png")
+    cm_path = Path(f"docs/{artifact_prefix}confusion_matrix.png")
+    summary_path = Path(f"docs/{artifact_prefix}metrics_summary.json")
+
     plot_training_history(
         history,
         test_metrics=test_metrics,
         best_epoch=best_epoch,
-        output_path="docs/training_curves.png",
+        output_path=curves_path,
     )
 
     cm_norm = compute_normalized_confusion_matrix(test_targets, test_preds, len(class_names))
+    cm_title = (
+        "Test 2024 Normalized Confusion Matrix (FiLM-ResCVAE Augmented + TTA)"
+        if artifact_prefix
+        else "Test 2024 Normalized Confusion Matrix (Best Val Checkpoint + TTA)"
+    )
     plot_confusion_matrix(
         cm_norm,
         class_names=class_names,
-        title="Test 2024 Normalized Confusion Matrix (Best Val Checkpoint + TTA)",
-        output_path="docs/confusion_matrix.png",
+        title=cm_title,
+        output_path=cm_path,
     )
+
+    present_classes = set(np.unique(test_targets).tolist())
+    per_class_recall = {
+        class_names[i]: float(cm_norm[i, i])
+        for i in range(len(class_names))
+        if i in present_classes
+    }
 
     summary = {
         "architecture": config.get("model", {}).get("architecture", "DualStreamResNet"),
+        "generative_augmentation": bool(artifact_prefix),
         "epochs": epochs,
+        "lr": float(opt_cfg.get("lr", 1e-3)),
+        "batch_size": int(train_cfg.get("batch_size", 128)),
+        "weight_decay": float(opt_cfg.get("weight_decay", 1e-3)),
         "best_val_epoch": best_epoch,
         "best_val_macro_f1": best_val_f1,
+        "best_val_loss": best_val_loss,
         "test_loss": test_loss,
         "test_metrics": test_metrics,
+        "per_class_recall_2024": per_class_recall,
     }
-    summary_path = Path("docs/metrics_summary.json")
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     with open(summary_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
@@ -312,8 +337,12 @@ def run_training_pipeline(
     return {
         "best_epoch": best_epoch,
         "best_val_f1": best_val_f1,
+        "best_val_loss": best_val_loss,
         "test_loss": test_loss,
         "test_metrics": test_metrics,
+        "test_targets": test_targets,
+        "test_preds": test_preds,
+        "per_class_recall_2024": per_class_recall,
         "history": history,
         "best_checkpoint": str(best_checkpoint_path),
     }

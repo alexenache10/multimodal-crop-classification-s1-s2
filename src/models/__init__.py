@@ -8,6 +8,7 @@ from src.models.dual_stream_resnet import (
     SEResidualBlock,
     StreamEncoder,
 )
+from src.models.cvae import ConditionalConvVAE, CVAELoss, build_cvae
 
 
 def build_model(config: Dict[str, Any]) -> nn.Module:
@@ -35,4 +36,7 @@ __all__ = [
     "SEResidualBlock",
     "StreamEncoder",
     "build_model",
+    "ConditionalConvVAE",
+    "CVAELoss",
+    "build_cvae",
 ]

@@ -1,0 +1,29 @@
+{
+  "architecture": "DualStreamResNet",
+  "generative_augmentation": true,
+  "selected_hyperparameters": {
+    "lr": 0.0003,
+    "batch_size": 64,
+    "weight_decay": 0.001,
+    "epochs": 100
+  },
+  "best_val_epoch": 78,
+  "best_val_macro_f1": 0.998681518967707,
+  "best_val_loss": 0.3753806314951072,
+  "test_loss": 1.3624850600113034,
+  "test_metrics": {
+    "overall_accuracy": 0.6304985337243402,
+    "macro_f1": 0.5619405825530948,
+    "weighted_f1": 0.6680213218159567
+  },
+  "per_class_recall_2024": {
+    "Grau comun de toamna": 0.7575757503509521,
+    "Porumb": 0.9027777910232544,
+    "Mazare": 0.9375,
+    "Rapita de toamna": 0.6303630471229553,
+    "Cartofi tarzii": 0.26923078298568726,
+    "Grau comun de primavara": 0.0,
+    "Sfecla de zahar": 0.6139817833900452,
+    "Lucerna soiul 2": 0.39436620473861694
+  }
+}

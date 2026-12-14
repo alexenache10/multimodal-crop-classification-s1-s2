@@ -18,7 +18,7 @@ dist/
 .idea/
 .vscode/
 *.swp
-
+checkpoints/last_model*.pth
 
 # Datasets (Strict conform barem laborator CV3)
 data/processed
@@ -50,3 +50,7 @@ wandb/
 # OS Specific
 .DS_Store
 Thumbs.db
+
+!docs/*.csv
+!docs/*.json
+!docs/*.png

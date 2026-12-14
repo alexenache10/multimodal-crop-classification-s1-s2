@@ -30,7 +30,7 @@ model:
 training:
   epochs: 100
   batch_size: 128
-  num_workers: 4
+  num_workers: 0
   optimizer:
     lr: 0.001
     weight_decay: 0.001
@@ -49,7 +49,26 @@ training:
     enabled: true
 
 generative_augmentation:
-  enabled: false
-  model_type: "cVAE"
-  latent_dim: 64
+  enabled: true
+  model_type: "FiLM-ResCVAE"
+  latent_dim: 96
+  cond_dim: 64
+  epochs: 200
+  batch_size: 128
+  lr: 0.0008
+  weight_decay: 0.0001
+  beta_max: 0.002
+  kl_warmup_epochs: 50
+  sam_weight: 0.25
+  grad_weight: 0.20
+  s1_loss_weight: 0.35
+  minority_threshold: 450
   synthetic_samples_per_minority_class: 200
+  sampling_temperature: 0.50
+  knn_neighbors: 5
+
+hpo:
+  trial_epochs: 100
+  learning_rates: [0.0001, 0.0003, 0.001, 0.005]
+  batch_sizes: [32, 64, 128]
+  weight_decays: [0.001]
